@@ -1,0 +1,515 @@
+:root {
+  --bg-deep: #0b0d10;
+  --surface: #12151b;
+  --surface-elevated: #171b23;
+  --flap-top: #1a1f28;
+  --flap-bottom: #141820;
+  --border-subtle: #232a36;
+  --border-strong: #2f3847;
+  --sign-yellow: #eab308;
+  --amber-text: #f59e0b;
+  --green-accent: #22c55e;
+  --red-accent: #ef4444;
+  --blue-accent: #38bdf8;
+  --text-main: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #7c889b;
+  --mono: "Share Tech Mono", ui-monospace, monospace;
+  --sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  font-family: var(--sans);
+  padding: 28px 16px 80px;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* 1. Airport Wayfinding Header */
+.wayfinding-sign {
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.sign-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.airport-icon {
+  background: var(--sign-yellow);
+  color: #0b0d10;
+  width: 36px;
+  height: 36px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wayfinding-sign h1 {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: 1px;
+  line-height: 1;
+}
+
+.wayfinding-sign h1 span {
+  color: var(--sign-yellow);
+}
+
+.sign-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toggle-btn {
+  font-family: var(--mono);
+  background: var(--surface-elevated);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-strong);
+  padding: 6px 11px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  letter-spacing: 0.6px;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.toggle-btn:hover:not(:disabled) {
+  color: var(--text-main);
+  background: #1e2430;
+  border-color: #435066;
+}
+
+/* 2. Split-Flap Flight Board */
+.board-bezel {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  margin-bottom: 22px;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+/* Hide legacy CRT scanline overlay cleanly */
+.scanlines {
+  display: none;
+}
+
+.board-topbar {
+  background: #0e1116;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--mono);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.led-indicator {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sign-yellow);
+}
+
+.terminal-label {
+  color: var(--text-main);
+  font-size: 0.88rem;
+  letter-spacing: 1.1px;
+}
+
+.topbar-right {
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  letter-spacing: 1px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  background: #0d1015;
+  padding: 8px 12px 14px;
+}
+
+.fids-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 5px;
+  font-family: var(--mono);
+  font-size: 0.88rem;
+}
+
+.fids-table th {
+  text-align: left;
+  padding: 6px 11px 4px;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 1.4px;
+}
+
+.flap-row {
+  animation: flipDown 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes flipDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fids-table td {
+  background: linear-gradient(
+    180deg,
+    var(--flap-top) 0%,
+    var(--flap-top) 49%,
+    #0c0f14 50%,
+    var(--flap-bottom) 51%,
+    var(--flap-bottom) 100%
+  );
+  padding: 10px 11px;
+  white-space: nowrap;
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid #090b0f;
+  color: var(--text-secondary);
+  letter-spacing: 0.5px;
+}
+
+.fids-table td:first-child {
+  border-radius: 4px 0 0 4px;
+  border-left: 1px solid var(--border-subtle);
+}
+
+.fids-table td:last-child {
+  border-radius: 0 4px 4px 0;
+  border-right: 1px solid var(--border-subtle);
+}
+
+.type-tag {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 0.72rem;
+  letter-spacing: 0.8px;
+}
+
+.type-DEP {
+  background: rgba(56, 189, 248, 0.1);
+  color: var(--blue-accent);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+}
+
+.type-ARR {
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--amber-text);
+  border: 1px solid rgba(245, 158, 11, 0.22);
+}
+
+.time-cell {
+  color: var(--text-main);
+}
+
+.flight-cell {
+  color: var(--text-secondary);
+}
+
+.city-cell {
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+
+.gate-cell {
+  color: var(--sign-yellow);
+}
+
+/* 3. Airport Search Input */
+.guess-section {
+  margin-bottom: 18px;
+}
+
+.input-label-row {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.9px;
+  margin-bottom: 7px;
+}
+
+.radar-label {
+  color: var(--text-secondary);
+}
+
+.guess-counter {
+  color: var(--text-muted);
+}
+
+.autocomplete-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.autocomplete-wrapper:focus-within {
+  border-color: var(--sign-yellow);
+  box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.15);
+}
+
+.search-prefix {
+  font-family: var(--mono);
+  color: var(--text-muted);
+  padding-left: 14px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+#airport-input {
+  width: 100%;
+  padding: 13px 14px 13px 10px;
+  border: none;
+  background: transparent;
+  color: var(--text-main);
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  outline: none;
+}
+
+#airport-input::placeholder {
+  color: #5b6678;
+}
+
+.autocomplete-list {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  right: 0;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  max-height: 280px;
+  overflow-y: auto;
+  list-style: none;
+  z-index: 30;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
+}
+
+.autocomplete-list li {
+  padding: 10px 14px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.92rem;
+}
+
+.autocomplete-list li:last-child {
+  border-bottom: none;
+}
+
+.autocomplete-list li:hover,
+.autocomplete-list li.active-option {
+  background: #222936;
+}
+
+.airport-option-text small {
+  color: var(--text-muted);
+  margin-left: 5px;
+}
+
+.iata-pill {
+  font-family: var(--mono);
+  background: #101319;
+  color: var(--sign-yellow);
+  border: 1px solid var(--border-strong);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.84rem;
+  flex-shrink: 0;
+}
+
+/* 4. Guess History Strips */
+.guesses-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guess-row {
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--blue-accent);
+  border-radius: 6px;
+  padding: 11px 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  animation: flipDown 0.2s ease-out;
+}
+
+.guess-row.warm {
+  border-left-color: var(--amber-text);
+}
+
+.guess-row.hot {
+  border-left-color: #f97316;
+}
+
+.guess-row.win {
+  border-color: rgba(34, 197, 94, 0.45);
+  border-left: 3px solid var(--green-accent);
+  background: rgba(34, 197, 94, 0.08);
+}
+
+.guess-code {
+  color: var(--sign-yellow);
+  font-size: 1rem;
+  margin-right: 8px;
+}
+
+.guess-meta {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-left: auto;
+}
+
+.dist-pill {
+  background: #0d1015;
+  border: 1px solid var(--border-subtle);
+  padding: 3px 9px;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.guess-row.win .dist-pill {
+  color: var(--green-accent);
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+/* 5. End-of-Game Result Card */
+.result-banner {
+  margin-top: 22px;
+  padding: 26px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.result-banner h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.result-banner p {
+  color: var(--text-secondary);
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  margin-bottom: 22px;
+}
+
+.result-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.primary-btn,
+.secondary-btn {
+  font-family: var(--sans);
+  font-weight: 700;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  border: none;
+  transition: opacity 0.15s ease, transform 0.1s ease;
+}
+
+.primary-btn {
+  background: var(--sign-yellow);
+  color: #0b0d10;
+}
+
+.primary-btn:hover {
+  opacity: 0.92;
+}
+
+.primary-btn:active {
+  transform: translateY(1px);
+}
+
+.secondary-btn {
+  background: var(--surface-elevated);
+  color: var(--text-main);
+  border: 1px solid var(--border-strong);
+}
+
+.countdown-timer {
+  margin-top: 4px;
+  margin-bottom: 0 !important;
+  font-size: 0.78rem !important;
+  letter-spacing: 1.2px;
+  color: var(--text-muted) !important;
+}
+
+.hidden {
+  display: none !important;
+}
