@@ -760,6 +760,28 @@ async function copyTextSafely(text) {
   }
 }
 
+
+function buildSharePayload() {
+  const won = guesses[guesses.length - 1]?.isCorrect;
+  const dayNum = getTodayNumber();
+  const header = won
+    ? `Gatele #${dayNum} — Found the mystery airport in ${guesses.length}/${MAX_GUESSES} tries!`
+    : `Gatele #${dayNum} — Missed the mystery airport (0/${MAX_GUESSES})`;
+
+  const lines = guesses.map((g, idx) =>
+    g.isCorrect
+      ? `✈️ Guess ${idx + 1}: Found it!`
+      : `📍 Guess ${idx + 1}: ${formatDistance(g.distanceKm).toLowerCase()} away ${g.arrow}`
+  );
+
+  const text = `${header}\n${lines.join("\n")}\nhttps://gatele-game.com`;
+  return {
+    title: `Gatele #${dayNum}`,
+    text,
+    url: "https://gatele-game.com"
+  };
+}
+
 function setupEventListeners() {
   const input = document.getElementById("airport-input");
   const dropdown = document.getElementById("autocomplete-list");
@@ -829,24 +851,36 @@ function setupEventListeners() {
     renderAllGuesses();
   });
 
-  document.getElementById("share-btn").addEventListener("click", async (e) => {
-    const won = guesses[guesses.length - 1]?.isCorrect;
-    const dayNum = getTodayNumber();
-    const header = won
-      ? `Gatele #${dayNum} — Found the mystery airport in ${guesses.length}/${MAX_GUESSES} tries!`
-      : `Gatele #${dayNum} — Missed the mystery airport (0/${MAX_GUESSES})`;
+  const shareBtn = document.getElementById("share-btn");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", async (e) => {
+      const { text } = buildSharePayload();
+      const copied = await copyTextSafely(text);
+      e.target.textContent = copied ? "Copied!" : "Copy failed";
+      setTimeout(() => (e.target.textContent = "Copy Results"), 2000);
+    });
+  }
 
-    const lines = guesses.map((g, idx) =>
-      g.isCorrect
-        ? `✈️ Guess ${idx + 1}: Found it!`
-        : `📍 Guess ${idx + 1}: ${formatDistance(g.distanceKm).toLowerCase()} away ${g.arrow}`
-    );
-
-    const shareText = `${header}\n${lines.join("\n")}`;
-    await copyTextSafely(shareText);
-    e.target.textContent = "Copied!";
-    setTimeout(() => (e.target.textContent = "Copy Results"), 2000);
-  });
+  const nativeShareBtn = document.getElementById("native-share-btn");
+  if (nativeShareBtn) {
+    nativeShareBtn.addEventListener("click", async (e) => {
+      const payload = buildSharePayload();
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: payload.title,
+            text: payload.text
+          });
+          return;
+        } catch (err) {
+          if (err?.name === "AbortError") return;
+        }
+      }
+      const copied = await copyTextSafely(payload.text);
+      e.target.textContent = copied ? "Link Copied!" : "Share ready";
+      setTimeout(() => (e.target.textContent = "Share"), 2000);
+    });
+  }
 }
 
 initGame();
