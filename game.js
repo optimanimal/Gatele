@@ -482,6 +482,64 @@ function loadPuzzle(index) {
   }
 }
 
+// Deterministic PRNG (Mulberry32) so every player sees the exact same daily board order
+function createSeededRandom(seed) {
+  let t = seed >>> 0;
+  return function () {
+    t += 0x6d2b79f5;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function getPreparedFlights(puzzle) {
+  if (!puzzle || !Array.isArray(puzzle.flights)) return [];
+
+  // 1. Collapse physical codeshare duplicates (same direction, time, city, and gate)
+  const seenPhysical = new Set();
+  const uniqueFlights = [];
+
+  for (const f of puzzle.flights) {
+    const cityKey = normalizeText(f.city);
+    const physicalKey = `${f.type}|${f.time}|${cityKey}|${f.gate}`;
+    if (!seenPhysical.has(physicalKey)) {
+      seenPhysical.add(physicalKey);
+      uniqueFlights.push(f);
+    }
+  }
+
+  // 2. Seeded Fisher-Yates shuffle tied to puzzle ID + daily board number
+  const seed = (puzzle.id || currentPuzzleIndex + 1) * 2654435761 + getTodayNumber() * 1013904223;
+  const rand = createSeededRandom(seed);
+  const shuffled = [...uniqueFlights];
+
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  // 3. Anti-clumping pass: spread out back-to-back identical cities and mix ARR/DEP
+  for (let i = 1; i < shuffled.length; i++) {
+    const prev = shuffled[i - 1];
+    const curr = shuffled[i];
+    const sameCity = normalizeText(prev.city) === normalizeText(curr.city);
+
+    if (sameCity) {
+      const swapIdx = shuffled.findIndex(
+        (cand, idx) =>
+          idx > i &&
+          normalizeText(cand.city) !== normalizeText(prev.city)
+      );
+      if (swapIdx !== -1) {
+        [shuffled[i], shuffled[swapIdx]] = [shuffled[swapIdx], shuffled[i]];
+      }
+    }
+  }
+
+  return shuffled;
+}
+
 function renderBoard() {
   const tbody = document.getElementById("flights-tbody");
   tbody.innerHTML = "";
@@ -497,7 +555,9 @@ function renderBoard() {
     ? `${targetAirport.iata} — ${currentPuzzle.terminal.toUpperCase()}`
     : `MYSTERY AIRPORT — DEPARTURES & ARRIVALS`;
 
-  currentPuzzle.flights.forEach((f, idx) => {
+  const displayFlights = getPreparedFlights(currentPuzzle);
+
+  displayFlights.forEach((f, idx) => {
     const tr = document.createElement("tr");
     tr.className = "flap-row";
     tr.style.animationDelay = `${idx * 30}ms`;
@@ -506,7 +566,7 @@ function renderBoard() {
       <td class="time-cell">${f.time}</td>
       <td class="flight-cell">${f.flight}</td>
       <td>${f.airline}</td>
-      <td class="city-cell">${f.city}</td>
+      <td class="city-cell">${f.city.toUpperCase()}</td>
       <td class="gate-cell">${f.gate}</td>
     `;
     tbody.appendChild(tr);
